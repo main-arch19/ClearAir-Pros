@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en" style="scroll-behavior:smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ClearAir Pros — Flat-Rate HVAC. No Surprise Bills.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,900;1,9..40,400&display=swap" rel="stylesheet" />
+
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: {
+          blue:    '#1A6BFF',
+          blueDk:  '#0F4FCC',
+          blueXdk: '#0A3899',
+          yellow:  '#FFD600',
+          yellowDk:'#E6BE00',
+          black:   '#000000',
+          white:   '#FFFFFF',
+          gray:    '#6B7280',
+          grayMid: '#4A5568',
+          grayLt:  '#9CA3AF',
+          surface: '#0D0D1A',
+          elevated:'#161626',
+          floating:'#1E1E35',
+          border:  'rgba(255,255,255,0.08)',
+        }
+      },
+      fontFamily: {
+        sans: ['"DM Sans"','system-ui','sans-serif'],
+      },
+      letterSpacing: {
+        tighter: '-0.03em',
+        tightest:'-0.05em',
+      },
+      lineHeight: {
+        body: '1.7',
+      },
+      boxShadow: {
+        'blue-sm':   '0 2px 8px rgba(26,107,255,0.18), 0 1px 2px rgba(0,0,0,0.4)',
+        'blue-md':   '0 4px 20px rgba(26,107,255,0.28), 0 2px 6px rgba(0,0,0,0.5)',
+        'blue-lg':   '0 8px 40px rgba(26,107,255,0.38), 0 4px 12px rgba(0,0,0,0.6)',
+        'yellow-sm': '0 2px 8px rgba(255,214,0,0.25),   0 1px 2px rgba(0,0,0,0.4)',
+        'yellow-md': '0 4px 20px rgba(255,214,0,0.35),  0 2px 6px rgba(0,0,0,0.5)',
+        'card':      '0 2px 12px rgba(0,0,0,0.5), 0 1px 3px rgba(0,0,0,0.6)',
+        'card-hover':'0 8px 32px rgba(26,107,255,0.22), 0 2px 8px rgba(0,0,0,0.6)',
+      },
+    }
+  }
+}
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+  *,:before,:after { box-sizing:border-box; }
+  html { font-family:'DM Sans',system-ui,sans-serif; background:#0D0D1A; color:#fff; }
+  body { margin:0; overflow-x:hidden; }
+
+  /* Focus ring */
+  *:focus-visible { outline:2px solid #1A6BFF; outline-offset:3px; border-radius:4px; }
+
+  /* Marquee */
+  @keyframes marquee { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+  .marquee-inner { animation: marquee 50s linear infinite; }
+  .marquee-inner:hover { animation-play-state:paused; }
+
+  /* Calendar pulse */
+  @keyframes pulse-ring {
+    0%,100% { box-shadow: 0 0 0 0 rgba(26,107,255,0.5); }
+    50%      { box-shadow: 0 0 0 6px rgba(26,107,255,0); }
+  }
+  .pulse-blue { animation: pulse-ring 2s ease-in-out infinite; }
+
+  /* Slider reset */
+  input[type=range] { -webkit-appearance:none; width:100%; background:transparent; }
+  input[type=range]::-webkit-slider-track {
+    height:5px; border-radius:3px;
+    background: linear-gradient(to right, #1A6BFF var(--pct,30%), #4A5568 var(--pct,30%));
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance:none; height:22px; width:22px; margin-top:-8.5px;
+    border-radius:50%; background:#1A6BFF; cursor:pointer;
+    box-shadow: 0 0 0 4px rgba(26,107,255,0.25), 0 2px 8px rgba(0,0,0,0.5);
+    transition: box-shadow 0.2s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 0 7px rgba(26,107,255,0.3), 0 2px 12px rgba(0,0,0,0.6);
+  }
+
+  /* Noise texture */
+  .noise-bg {
+    position:relative;
+  }
+  .noise-bg::before {
+    content:'';
+    position:absolute;inset:0;z-index:0;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    background-repeat:repeat;
+    mix-blend-mode:overlay;
+  }
+
+  /* Smooth category chip transitions */
+  .chip-active { background:#1A6BFF; color:#fff; }
+  .chip-inactive { background:rgba(255,255,255,0.06); color:#9CA3AF; }
+
+  /* Table row hover */
+  .price-row:hover { background:rgba(26,107,255,0.07); }
+  .price-row:hover .price-cell { color:#FFD600; }
+
+  /* Wizard answer card hover */
+  .answer-card:hover { border-color:#1A6BFF; background:rgba(26,107,255,0.08); transform:translateY(-2px); }
+  .answer-card:active { transform:translateY(0); }
+  .answer-card-selected { border-color:#1A6BFF !important; background:rgba(26,107,255,0.15) !important; }
+
+  /* Calendar day hover */
+  .cal-day:hover:not(.cal-booked):not(.cal-empty) { border-color:#1A6BFF; }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:rgba(26,107,255,0.3); border-radius:3px; }
+
+  /* Hero fade-in */
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(24px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .hero-fade-1 { animation: fadeUp 0.7s cubic-bezier(0.22,1,0.36,1) 0.1s both; }
+  .hero-fade-2 { animation: fadeUp 0.7s cubic-bezier(0.22,1,0.36,1) 0.25s both; }
+  .hero-fade-3 { animation: fadeUp 0.7s cubic-bezier(0.22,1,0.36,1) 0.4s both; }
+  .hero-fade-4 { animation: fadeUp 0.7s cubic-bezier(0.22,1,0.36,1) 0.55s both; }
+  .hero-card   { animation: fadeUp 0.9s cubic-bezier(0.22,1,0.36,1) 0.35s both; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useMemo, useCallback, useRef } = React;
+
+/* ─────────────────────────────────────────────────────────────────
+   DATA
+───────────────────────────────────────────────────────────────── */
+
+const SERVICES = [
+  // Tune-Ups
+  { id:1,  category:'Tune-Ups',                 name:'AC Tune-Up',                    description:'21-point inspection, coil check, refrigerant level test, electrical safety check',       residential:'$129',   commercial:'$219'  },
+  { id:2,  category:'Tune-Ups',                 name:'Heating Tune-Up',               description:'Furnace/heat pump inspection, heat exchanger check, burner test, ignition safety',       residential:'$119',   commercial:'$199'  },
+  { id:3,  category:'Tune-Ups',                 name:'Full System Tune-Up',           description:'Combined AC + heating tune-up, full season prep, detailed written report',               residential:'$219',   commercial:'$369'  },
+  // Refrigerant
+  { id:4,  category:'Refrigerant',              name:'Refrigerant Recharge (R-410A)', description:'Per pound, includes initial leak check, system performance test after fill',              residential:'$95/lb', commercial:'$125/lb'},
+  { id:5,  category:'Refrigerant',              name:'Refrigerant Leak Detection',    description:'Electronic leak detection, locate all leak points, full written report',                  residential:'$149',   commercial:'$249'  },
+  { id:6,  category:'Refrigerant',              name:'Refrigerant Leak Repair',       description:'Seal or solder identified leak point, retest after repair, performance confirmation',    residential:'$249',   commercial:'$399'  },
+  // Electrical Components
+  { id:7,  category:'Electrical Components',    name:'Run Capacitor Replacement',     description:'Single run capacitor — supply and install, system test after replacement',               residential:'$149',   commercial:'$189'  },
+  { id:8,  category:'Electrical Components',    name:'Dual Capacitor Replacement',    description:'Dual run/start capacitor — supply and install, full electrical test after',             residential:'$179',   commercial:'$229'  },
+  { id:9,  category:'Electrical Components',    name:'Contactor Replacement',         description:'Single or double-pole contactor — supply and install, contact test and verification',   residential:'$179',   commercial:'$229'  },
+  { id:10, category:'Electrical Components',    name:'Transformer Replacement',       description:'24V control transformer — supply and install, full control circuit test',               residential:'$199',   commercial:'$279'  },
+  // Thermostat & Controls
+  { id:11, category:'Thermostat & Controls',    name:'Thermostat Replacement (Basic)',description:'Standard programmable thermostat — supply and install, setup included',                  residential:'$129',   commercial:'$179'  },
+  { id:12, category:'Thermostat & Controls',    name:'Smart Thermostat Installation', description:'Nest/Ecobee/Honeywell — customer-supplied or we supply, full setup + Wi-Fi config',    residential:'$149',   commercial:'$219'  },
+  { id:13, category:'Thermostat & Controls',    name:'Thermostat Wiring Repair',      description:'Diagnose and repair low-voltage wiring faults, test all zones after repair',            residential:'$129',   commercial:'$199'  },
+  // Motors & Mechanical
+  { id:14, category:'Motors & Mechanical',      name:'Blower Motor Replacement',      description:'ECM or PSC blower motor — supply and install, airflow test after replacement',         residential:'$449',   commercial:'$649'  },
+  { id:15, category:'Motors & Mechanical',      name:'Condenser Fan Motor Replacement',description:'Outdoor fan motor — supply and install, amperage and RPM verified after',              residential:'$379',   commercial:'$549'  },
+  { id:16, category:'Motors & Mechanical',      name:'Belt & Pulley Replacement',     description:'Blower belt and pulley alignment for older belt-driven systems, tension set',          residential:'$149',   commercial:'$199'  },
+  { id:17, category:'Motors & Mechanical',      name:'Compressor Hard-Start Kit',     description:'Soft-start capacitor kit reduces compressor startup strain, extends compressor life',  residential:'$199',   commercial:'$279'  },
+  // Coils & Filtration
+  { id:18, category:'Coils & Filtration',       name:'Evaporator Coil Cleaning',      description:'In-place chemical flush and rinse, efficiency tested before and after',                residential:'$199',   commercial:'$319'  },
+  { id:19, category:'Coils & Filtration',       name:'Condenser Coil Cleaning',       description:'Pressure wash + coil brightener treatment, coil fins straightened',                    residential:'$149',   commercial:'$249'  },
+  { id:20, category:'Coils & Filtration',       name:'Air Filter Replacement (1")',   description:'Standard 1-inch filter — supply and install, MERV rating matched to system',          residential:'$29',    commercial:'$49'   },
+  { id:21, category:'Coils & Filtration',       name:'Media Filter Replacement (4–5")',description:'High-MERV media filter — supply and install, frame seal checked',                     residential:'$89',    commercial:'$139'  },
+  { id:22, category:'Coils & Filtration',       name:'Evaporator Coil Replacement',   description:'Full coil replacement matched to system, evacuate and recharge included',              residential:'$1,199', commercial:'$1,799'},
+  // Ductwork
+  { id:23, category:'Ductwork',                 name:'Duct Leak Sealing (per zone)',  description:'Aeroseal or mastic sealing per duct zone, before/after pressure test report',         residential:'$349',   commercial:'$549'  },
+  { id:24, category:'Ductwork',                 name:'Flex Duct Replacement (per run)',description:'Remove and replace single flex duct run, re-insulate and reconnect grille',            residential:'$249',   commercial:'$399'  },
+  { id:25, category:'Ductwork',                 name:'Supply/Return Register Replace', description:'Standard metal register — supply and install, painted to match ceiling/wall',         residential:'$79',    commercial:'$119'  },
+  // Heat & Combustion
+  { id:26, category:'Heat & Combustion',        name:'Heat Exchanger Inspection',     description:'Camera inspection of heat exchanger, CO combustion test, detailed safety report',     residential:'$149',   commercial:'$249'  },
+  { id:27, category:'Heat & Combustion',        name:'Gas Valve Replacement',         description:'Supply and install gas valve, gas pressure and manifold pressure verified after',     residential:'$399',   commercial:'$599'  },
+  { id:28, category:'Heat & Combustion',        name:'Igniter Replacement',           description:'Hot surface igniter — supply and install, ignition sequence tested 3x after',         residential:'$199',   commercial:'$279'  },
+  // Emergency
+  { id:29, category:'Emergency',                name:'Emergency After-Hours Call',    description:'Priority dispatch 4pm–8am weekdays, all day weekends, guaranteed 2-hr response',      residential:'$249',   commercial:'$349'  },
+  { id:30, category:'Emergency',                name:'Same-Day Diagnostic Visit',     description:'Flat-rate diagnosis fee — waived entirely if you book a repair on the same visit',    residential:'$129',   commercial:'$179'  },
+  // Drain & Condensate
+  { id:31, category:'Drain & Condensate',       name:'Condensate Drain Line Flush',   description:'Pressurized flush, clear any blockage, drain pan inspected and cleaned',              residential:'$99',    commercial:'$149'  },
+  { id:32, category:'Drain & Condensate',       name:'Condensate Pump Replacement',   description:'Float-switch condensate pump — supply and install, discharge line tested',            residential:'$199',   commercial:'$299'  },
+  { id:33, category:'Drain & Condensate',       name:'Drain Pan Treatment',           description:'Algae prevention tablets + pan cleaning, prevents mold and backup overflow',          residential:'$69',    commercial:'$99'   },
+  // UV & IAQ
+  { id:34, category:'UV & IAQ',                 name:'UV Light Install (Single Lamp)',description:'1 UV-C lamp mounted in air handler — coil sterilization, full wiring included',       residential:'$299',   commercial:'$449'  },
+  { id:35, category:'UV & IAQ',                 name:'UV Light Install (Dual Lamp)',  description:'2 UV-C lamps — coil + air stream purification, advanced IAQ upgrade',                residential:'$449',   commercial:'$649'  },
+  { id:36, category:'UV & IAQ',                 name:'UV Lamp Replacement',           description:'Annual UV-C lamp swap, output tested with meter to confirm full effectiveness',       residential:'$129',   commercial:'$179'  },
+  // Mini-Split
+  { id:37, category:'Mini-Split',               name:'Mini-Split Tune-Up',            description:'Filter clean, coil inspection, refrigerant check, drain line flush, remote test',     residential:'$149',   commercial:'$229'  },
+  { id:38, category:'Mini-Split',               name:'Mini-Split Install (1 Zone)',   description:'Wall-mount head + outdoor unit + line set, up to 1.5 ton, permits not included',     residential:'$1,499', commercial:'$1,999'},
+  { id:39, category:'Mini-Split',               name:'Mini-Split Install (Multi-Zone)',description:'Up to 4 indoor zones, all line sets and wiring included, startup commissioning',     residential:'$3,499', commercial:'$4,999'},
+  // Full System
+  { id:40, category:'Full System Replacement',  name:'System Replacement Quote',      description:'Free in-home assessment, written fixed-price quote provided same day, no pressure',  residential:'FREE',   commercial:'FREE'  },
+];
+
+const CATEGORIES = ['All', ...new Set(SERVICES.map(s => s.category))];
+
+const QUESTIONS = [
+  {
+    id: 0,
+    text: 'Is your system running but NOT cooling or heating?',
+    subtitle: 'The unit turns on, but your home stays uncomfortable.',
+    options: ['Yes — runs but doesn\'t condition the air', 'No — it\'s not turning on at all'],
+  },
+  {
+    id: 1,
+    text: 'Do you hear any unusual sounds?',
+    subtitle: 'Listen carefully when the system tries to start or is running.',
+    options: ['Clicking or buzzing when it tries to start', 'Squealing or grinding while it\'s running', 'No unusual sounds'],
+  },
+  {
+    id: 2,
+    text: 'When did you last replace your air filter?',
+    subtitle: 'A clogged filter is the #1 cause of HVAC failures.',
+    options: ['Within the last 3 months', '3–12 months ago', 'Over a year ago, or I\'m not sure'],
+  },
+  {
+    id: 3,
+    text: 'What\'s coming out of your vents when cooling is on?',
+    subtitle: 'Put your hand near a supply vent and check.',
+    options: ['Warm air — some airflow but wrong temperature', 'Very weak or almost no airflow', 'Airflow and temperature both seem normal'],
+  },
+  {
+    id: 4,
+    text: 'Is there water pooling near your indoor unit?',
+    subtitle: 'Check around the air handler, furnace, or drain pan.',
+    options: ['Yes — I can see water or moisture', 'No — everything looks dry'],
+  },
+];
+
+function getDiagnoses(answers) {
+  const [q0, q1, q2, q3, q4] = answers;
+  const results = [];
+
+  if (q0 === 1 && q1 === 0) {
+    results.push({ title:'Failed Run Capacitor', likelihood:'High', description:'The clicking/buzzing when starting strongly indicates a failed capacitor. It provides the startup boost your compressor and fan motors need.', price:'$149 – $179', serviceId:7 });
+    results.push({ title:'Faulty Contactor', likelihood:'Medium', description:'A worn contactor may fail to close the circuit, causing clicking sounds and preventing the outdoor unit from starting.', price:'$179', serviceId:9 });
+  }
+  if (q0 === 1 && q1 === 2) {
+    results.push({ title:'Thermostat or Control Wiring Fault', likelihood:'High', description:'No sounds at all typically points to a control circuit issue — the signal to start isn\'t reaching the equipment.', price:'$129', serviceId:13 });
+    results.push({ title:'Transformer Failure', likelihood:'Medium', description:'The 24V transformer powers your control board. A blown transformer means no start signal gets through.', price:'$199', serviceId:10 });
+  }
+  if (q0 === 0 && q3 === 0 && q2 === 2) {
+    results.push({ title:'Low Refrigerant / Refrigerant Leak', likelihood:'High', description:'Warm air with normal airflow and a neglected filter is the classic sign of low refrigerant from a slow leak.', price:'$149 + $95/lb', serviceId:5 });
+    results.push({ title:'Dirty Evaporator Coil', likelihood:'Medium', description:'A neglected filter allows dust to coat the evaporator coil, severely reducing its ability to absorb heat.', price:'$199', serviceId:18 });
+  }
+  if (q0 === 0 && q3 === 1) {
+    results.push({ title:'Failed Blower Motor', likelihood:'High', description:'Weak or absent airflow with the system running points to a blower motor that is struggling or has seized.', price:'$449', serviceId:14 });
+    if (q2 === 2) {
+      results.push({ title:'Severely Clogged Air Filter', likelihood:'High', description:'An overdue filter can collapse and block virtually all airflow. This is the first and cheapest thing to rule out.', price:'$29', serviceId:20 });
+    }
+  }
+  if (q4 === 0) {
+    results.push({ title:'Blocked Condensate Drain Line', likelihood:'High', description:'Water pooling near the indoor unit almost always means the condensate drain is clogged. Left unchecked it causes water damage and mold.', price:'$99', serviceId:31 });
+    results.push({ title:'Failed Condensate Pump', likelihood:'Medium', description:'If your drain routes upward, a condensate pump moves the water. A pump failure causes water to back up and overflow.', price:'$199', serviceId:32 });
+  }
+  if (q0 === 0 && q3 === 0 && q2 === 0) {
+    results.push({ title:'Refrigerant Leak', likelihood:'High', description:'Good airflow and a fresh filter but warm output means the refrigerant side is the issue — a slow leak at a joint or coil.', price:'$149 + $95/lb', serviceId:5 });
+  }
+  if (q1 === 1) {
+    results.push({ title:'Motor Bearing Failure', likelihood:'High', description:'Squealing or grinding is a bearing failing inside the blower or condenser fan motor. Running without repair causes complete motor failure.', price:'$379 – $449', serviceId:15 });
+    results.push({ title:'Worn Belt & Pulley (Older Systems)', likelihood:'Medium', description:'On older belt-driven systems, a fraying belt squeals loudly and can snap without warning.', price:'$149', serviceId:16 });
+  }
+  if (results.length === 0) {
+    results.push({ title:'In-Person Diagnostic Visit', likelihood:'Recommended', description:'Your symptom pattern needs an in-person look. Our flat-rate diagnostic fee is waived when you book a repair on the same visit.', price:'$129', serviceId:30 });
+  }
+
+  const seen = new Set();
+  return results.filter(r => { if (seen.has(r.serviceId)) return false; seen.add(r.serviceId); return true; }).slice(0, 3);
+}
+
+const TICKER_JOBS = [
+  '🔧 AC Tune-Up — Sarah M., Austin TX — $129 ✓',
+  '❄️ Refrigerant Recharge — Marcus T., Round Rock TX — $285 ✓',
+  '⚡ Capacitor Replacement — Linda K., Cedar Park TX — $149 ✓',
+  '🚨 Emergency Call — David R., Pflugerville TX — $249 ✓',
+  '🌡️ Smart Thermostat — Priya N., Georgetown TX — $149 ✓',
+  '💧 Drain Line Flush — Carlos V., Kyle TX — $99 ✓',
+  '🔧 Blower Motor — James H., San Marcos TX — $449 ✓',
+  '❄️ Evap Coil Cleaning — Rachel S., Buda TX — $199 ✓',
+  '🔧 Full System Tune-Up — Michael B., Leander TX — $219 ✓',
+  '⚡ Contactor Replace — Anita P., Hutto TX — $179 ✓',
+  '❄️ Condenser Coil Clean — Tom W., Manor TX — $149 ✓',
+  '💡 UV Light Install — Jessica L., Lakeway TX — $299 ✓',
+  '🔥 Heat Exchanger Inspect — Frank D., Bee Cave TX — $149 ✓',
+  '💧 Condensate Pump — Karen M., Wells Branch TX — $199 ✓',
+  '❄️ Mini-Split Tune-Up — Daniel Y., Rollingwood TX — $149 ✓',
+  '⚡ Transformer Replace — Beth C., Sunset Valley TX — $199 ✓',
+  '🔧 Belt & Pulley — Omar A., Jonestown TX — $149 ✓',
+  '❄️ AC Tune-Up — Sofia R., Westlake Hills TX — $129 ✓',
+  '🔥 Igniter Replace — Chloe N., Elgin TX — $199 ✓',
+  '💧 Drain Pan Treatment — Kevin L., Bastrop TX — $69 ✓',
+];
+
+function generateAvailability(year, month) {
+  const slots = {};
+  const today = new Date();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const BOOKED_DAYS = [3, 7, 12, 17, 21, 26];
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(year, month, d);
+    const dow = date.getDay();
+    const key = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    if (BOOKED_DAYS.includes(d) || dow === 0) { slots[key] = []; continue; }
+    const isToday = date.toDateString() === today.toDateString();
+    if (isToday) {
+      slots[key] = ['1:00 PM','3:00 PM','4:00 PM'];
+    } else if (dow === 6) {
+      slots[key] = ['9:00 AM','10:00 AM','11:00 AM'];
+    } else {
+      slots[key] = ['8:00 AM','10:00 AM','11:00 AM','1:00 PM','2:00 PM','4:00 PM'];
+    }
+  }
+  return slots;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SHARED COMPONENTS
+───────────────────────────────────────────────────────────────── */
+
+function Logo({ size = 'md' }) {
+  const sizes = { sm: 'text-base', md: 'text-xl', lg: 'text-3xl' };
+  const badge = { sm: 'text-[8px] px-1.5 py-0.5', md: 'text-[10px] px-2 py-0.5', lg: 'text-xs px-2.5 py-1' };
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className={`font-black tracking-tighter leading-none ${sizes[size]}`}>
+        <span style={{ fontWeight:400, color:'#fff' }}>Clear</span>
+        <span style={{ fontWeight:900, fontStyle:'italic', color:'#1A6BFF' }}> Air</span>
+      </span>
+      <span className={`rounded font-bold tracking-widest uppercase leading-none ${badge[size]}`}
+            style={{ background:'#1A6BFF', color:'#fff', letterSpacing:'0.1em' }}>PROS</span>
+    </div>
+  );
+}
+
+function BtnPrimary({ children, onClick, href, className = '' }) {
+  const cls = `inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm text-white
+    shadow-blue-md transition-[transform,box-shadow,background-color] duration-200 cursor-pointer
+    hover:shadow-blue-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-blue-sm
+    focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-blue ${className}`;
+  if (href) return <a href={href} className={cls} style={{ background:'#1A6BFF', textDecoration:'none' }}>{children}</a>;
+  return <button onClick={onClick} className={cls} style={{ background:'#1A6BFF', border:'none' }}>{children}</button>;
+}
+
+function BtnGhost({ children, onClick, href, className = '' }) {
+  const cls = `inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm
+    transition-[transform,background-color,color] duration-200 cursor-pointer
+    hover:-translate-y-0.5 active:translate-y-0
+    focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-yellow ${className}`;
+  if (href) return <a href={href} className={cls} style={{ border:'1.5px solid #FFD600', color:'#FFD600', textDecoration:'none', background:'transparent' }}>{children}</a>;
+  return <button onClick={onClick} className={cls} style={{ border:'1.5px solid #FFD600', color:'#FFD600', background:'transparent' }}>{children}</button>;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   NAV
+───────────────────────────────────────────────────────────────── */
+
+function Nav() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handler = () => setScrolled(window.scrollY > 20);
+    window.addEventListener('scroll', handler, { passive: true });
+    return () => window.removeEventListener('scroll', handler);
+  }, []);
+
+  const links = [
+    { label:'Pricing',  href:'#pricing'   },
+    { label:'Diagnose', href:'#diagnose'  },
+    { label:'Book',     href:'#book'      },
+    { label:'Financing',href:'#financing' },
+  ];
+
+  return (
+    <nav className="fixed top-0 left-0 right-0 z-20 transition-[background,border-color,backdrop-filter] duration-300"
+         style={{
+           background: scrolled ? 'rgba(13,13,26,0.88)' : 'transparent',
+           backdropFilter: scrolled ? 'blur(16px)' : 'none',
+           borderBottom: scrolled ? '1px solid rgba(255,255,255,0.08)' : '1px solid transparent',
+         }}>
+      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        <a href="#" style={{ textDecoration:'none' }}><Logo size="md" /></a>
+
+        {/* Desktop links */}
+        <div className="hidden md:flex items-center gap-8">
+          {links.map(l => (
+            <a key={l.label} href={l.href}
+               className="text-sm font-medium transition-colors duration-150"
+               style={{ color:'#9CA3AF', textDecoration:'none' }}
+               onMouseEnter={e => e.target.style.color='#fff'}
+               onMouseLeave={e => e.target.style.color='#9CA3AF'}>
+              {l.label}
+            </a>
+          ))}
+          <BtnPrimary href="#book" className="py-2 px-5 text-sm">Book Now</BtnPrimary>
+        </div>
+
+        {/* Mobile hamburger */}
+        <button className="md:hidden p-2 rounded-lg" style={{ color:'#fff', background:'transparent', border:'none', cursor:'pointer' }}
+                onClick={() => setMenuOpen(o => !o)}>
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            {menuOpen
+              ? <><line x1="3" y1="3" x2="19" y2="19" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><line x1="19" y1="3" x2="3" y2="19" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></>
+              : <><line x1="3" y1="6" x2="19" y2="6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><line x1="3" y1="11" x2="19" y2="11" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><line x1="3" y1="16" x2="19" y2="16" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></>
+            }
+          </svg>
+        </button>
+      </div>
+
+      {/* Mobile menu */}
+      {menuOpen && (
+        <div className="md:hidden px-6 pb-6 pt-2 flex flex-col gap-4"
+             style={{ background:'rgba(13,13,26,0.97)', borderTop:'1px solid rgba(255,255,255,0.08)' }}>
+          {links.map(l => (
+            <a key={l.label} href={l.href} onClick={() => setMenuOpen(false)}
+               className="text-base font-medium py-1"
+               style={{ color:'#fff', textDecoration:'none' }}>{l.label}</a>
+          ))}
+          <BtnPrimary href="#book" onClick={() => setMenuOpen(false)}>Book Now</BtnPrimary>
+        </div>
+      )}
+    </nav>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   HERO
+───────────────────────────────────────────────────────────────── */
+
+function HeroSection() {
+  return (
+    <section className="noise-bg relative min-h-screen flex items-center" style={{
+      background: `
+        radial-gradient(ellipse 80% 60% at 15% 50%, rgba(26,107,255,0.18) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 70% at 88% 10%, rgba(255,214,0,0.05) 0%, transparent 55%),
+        radial-gradient(ellipse 100% 80% at 50% 100%, rgba(26,107,255,0.08) 0%, transparent 60%),
+        #0D0D1A`
+    }}>
+      <div className="relative z-10 max-w-7xl mx-auto px-6 pt-24 pb-16 w-full">
+        <div className="grid md:grid-cols-2 gap-12 items-center">
+
+          {/* Left — text */}
+          <div>
+            {/* Pill badge */}
+            <div className="hero-fade-1 inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-8 text-xs font-semibold tracking-wide uppercase"
+                 style={{ background:'rgba(26,107,255,0.15)', border:'1px solid rgba(26,107,255,0.35)', color:'#1A6BFF' }}>
+              <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ background:'#1A6BFF', animation:'pulse 2s infinite' }}></span>
+              Now serving Greater Austin — Same-day available
+            </div>
+
+            <h1 className="hero-fade-2 font-black leading-none mb-6"
+                style={{ fontSize:'clamp(3rem,7vw,5.5rem)', letterSpacing:'-0.05em', color:'#fff' }}>
+              No Surprise<br />
+              <span style={{ color:'#1A6BFF' }}>Bills.</span> Ever.
+            </h1>
+
+            <p className="hero-fade-3 text-lg mb-4 leading-body" style={{ color:'#9CA3AF', maxWidth:'480px' }}>
+              Every HVAC repair, tune-up, and install has a fixed, published price.
+              You see it before we show up. The invoice matches — or we cover the difference.
+            </p>
+            <p className="hero-fade-3 text-base mb-10 font-semibold" style={{ color:'#FFD600' }}>
+              ↓ Browse every price below — no quote required.
+            </p>
+
+            <div className="hero-fade-4 flex flex-wrap gap-4 mb-12">
+              <BtnPrimary href="#pricing" className="text-base px-8 py-4">See All Prices</BtnPrimary>
+              <BtnGhost href="#diagnose" className="text-base px-8 py-4">Diagnose My System →</BtnGhost>
+            </div>
+
+            {/* Trust badges */}
+            <div className="hero-fade-4 flex flex-wrap gap-3">
+              {[
+                { icon:'🛡️', label:'Licensed & Insured' },
+                { icon:'⚡', label:'Same-Day Service' },
+                { icon:'💰', label:'Price Match Guarantee' },
+              ].map(b => (
+                <div key={b.label} className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium"
+                     style={{ background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.1)', color:'#fff' }}>
+                  <span>{b.icon}</span>
+                  <span>{b.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right — decorative price card */}
+          <div className="hero-card hidden md:flex justify-center items-center">
+            <div className="relative">
+              {/* Multi-layer glow */}
+              <div className="absolute rounded-3xl" style={{ inset:'-20px', background:'rgba(26,107,255,0.12)', filter:'blur(50px)' }}></div>
+              <div className="absolute rounded-3xl" style={{ inset:'-4px', background:'rgba(26,107,255,0.08)', filter:'blur(16px)' }}></div>
+              <div className="relative rounded-3xl p-8 w-96" style={{ background:'linear-gradient(145deg, #1d1d30 0%, #161626 60%, #111122 100%)', border:'1px solid rgba(26,107,255,0.25)', boxShadow:'0 0 0 1px rgba(255,255,255,0.04) inset' }}>
+                <div className="flex items-center justify-between mb-6">
+                  <span className="text-sm font-semibold" style={{ color:'#9CA3AF' }}>Popular services</span>
+                  <span className="text-xs font-bold px-2 py-1 rounded-full" style={{ background:'rgba(26,107,255,0.2)', color:'#1A6BFF' }}>FLAT RATE</span>
+                </div>
+                {[
+                  { name:'AC Tune-Up',              price:'$129' },
+                  { name:'Capacitor Replacement',   price:'$149' },
+                  { name:'Refrigerant Recharge',    price:'$95/lb' },
+                  { name:'Drain Line Flush',        price:'$99' },
+                  { name:'Smart Thermostat Install',price:'$149' },
+                  { name:'Emergency Service Call',  price:'$249' },
+                ].map((item, i) => (
+                  <div key={i} className="flex items-center justify-between py-3"
+                       style={{ borderBottom: i < 5 ? '1px solid rgba(255,255,255,0.07)' : 'none' }}>
+                    <span className="text-sm font-medium" style={{ color:'#e5e7eb' }}>{item.name}</span>
+                    <span className="text-sm font-black" style={{ color:'#FFD600' }}>{item.price}</span>
+                  </div>
+                ))}
+                <div className="mt-5 text-center text-xs font-semibold" style={{ color:'#4A5568' }}>
+                  What you see is what you pay. Always.
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      {/* Scroll cue */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+           style={{ color:'rgba(255,255,255,0.3)' }}>
+        <span className="text-xs font-medium">Scroll to see prices</span>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M5 8l5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </div>
+    </section>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   JOBS TICKER
+───────────────────────────────────────────────────────────────── */
+
+function JobsTicker() {
+  const doubled = [...TICKER_JOBS, ...TICKER_JOBS];
+  return (
+    <div style={{ background:'#161626', borderTop:'1px solid rgba(26,107,255,0.25)', borderBottom:'1px solid rgba(26,107,255,0.25)' }}>
+      {/* Label bar */}
+      <div className="flex items-center gap-3 px-6 py-2.5" style={{ borderBottom:'1px solid rgba(255,255,255,0.05)' }}>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background:'#22c55e', boxShadow:'0 0 8px #22c55e' }}></span>
+          <span className="text-xs font-black uppercase tracking-[0.12em]" style={{ color:'#22c55e' }}>Live</span>
+        </div>
+        <span className="text-xs font-bold uppercase tracking-[0.08em]" style={{ color:'rgba(255,255,255,0.35)' }}>
+          Last 10 jobs completed — final invoice price shown
+        </span>
+        <div className="ml-auto flex-shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-full"
+             style={{ background:'rgba(26,107,255,0.15)', color:'#1A6BFF', border:'1px solid rgba(26,107,255,0.25)' }}>
+          Prices never change
+        </div>
+      </div>
+      {/* Scrolling track */}
+      <div className="overflow-hidden py-3">
+        <div className="marquee-inner flex gap-6 w-max" style={{ paddingLeft:'24px' }}>
+          {doubled.map((job, i) => {
+            const parts = job.split(' — ');
+            const serviceEmoji = parts[0] || '';
+            const person = parts[1] || '';
+            const priceMatch = job.match(/\$[\d,]+/);
+            const price = priceMatch ? priceMatch[0] : '';
+            return (
+              <div key={i} className="flex items-center gap-3 rounded-full px-5 py-2 text-sm font-medium flex-shrink-0"
+                   style={{ background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.08)', whiteSpace:'nowrap' }}>
+                <span style={{ color:'#e5e7eb' }}>{serviceEmoji}</span>
+                <span className="text-xs" style={{ color:'#6B7280' }}>·</span>
+                <span className="text-xs" style={{ color:'#9CA3AF' }}>{person}</span>
+                <span className="text-xs" style={{ color:'#6B7280' }}>·</span>
+                <span className="font-black text-sm" style={{ color:'#FFD600' }}>{price}</span>
+                <span className="text-xs font-bold rounded-full px-1.5 py-0.5"
+                      style={{ background:'rgba(34,197,94,0.15)', color:'#22c55e' }}>✓ paid</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   PRICING TABLE
+───────────────────────────────────────────────────────────────── */
+
+function PricingTable() {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('All');
+  const [mode, setMode] = useState('residential');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(query), 280);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  const filtered = useMemo(() => {
+    return SERVICES
+      .filter(s => category === 'All' || s.category === category)
+      .filter(s => {
+        if (!debouncedQuery.trim()) return true;
+        const q = debouncedQuery.toLowerCase();
+        return s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q) || s.category.toLowerCase().includes(q);
+      });
+  }, [debouncedQuery, category]);
+
+  return (
+    <section id="pricing" className="py-24 px-6" style={{ background:'#0D0D1A' }}>
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-14">
+          <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-4 text-xs font-bold uppercase tracking-widest"
+               style={{ background:'rgba(26,107,255,0.12)', border:'1px solid rgba(26,107,255,0.3)', color:'#1A6BFF' }}>
+            Flat-Rate Price Menu
+          </div>
+          <h2 className="font-black mb-4" style={{ fontSize:'clamp(2rem,4vw,3.25rem)', letterSpacing:'-0.04em', color:'#fff' }}>
+            Every Price. Published. Upfront.
+          </h2>
+          <p className="text-lg leading-body" style={{ color:'#6B7280', maxWidth:'520px', margin:'0 auto' }}>
+            Search any service — the price you see is what appears on your invoice.
+            No add-ons, no trip fees, no surprises.
+          </p>
+        </div>
+
+        {/* Controls */}
+        <div className="flex flex-col md:flex-row gap-4 mb-8">
+          {/* Search */}
+          <div className="relative flex-1">
+            <svg className="absolute left-4 top-1/2 -translate-y-1/2" width="16" height="16" fill="none" viewBox="0 0 16 16">
+              <circle cx="7" cy="7" r="5" stroke="#6B7280" strokeWidth="1.5"/>
+              <path d="M11 11l3 3" stroke="#6B7280" strokeWidth="1.5" strokeLinecap="round"/>
+            </svg>
+            <input
+              type="text"
+              placeholder="Search services... (e.g. capacitor, drain, tune-up)"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-3 rounded-xl text-sm font-medium"
+              style={{ background:'#161626', border:'1px solid rgba(255,255,255,0.1)', color:'#fff', outline:'none' }}
+              onFocus={e => e.target.style.borderColor='#1A6BFF'}
+              onBlur={e => e.target.style.borderColor='rgba(255,255,255,0.1)'}
+            />
+          </div>
+
+          {/* Residential / Commercial toggle */}
+          <div className="flex rounded-xl p-1 gap-1" style={{ background:'#161626', border:'1px solid rgba(255,255,255,0.08)' }}>
+            {['residential','commercial'].map(m => (
+              <button key={m} onClick={() => setMode(m)}
+                      className="px-5 py-2 rounded-lg text-sm font-bold capitalize transition-[background,color] duration-200"
+                      style={{
+                        background: mode === m ? '#1A6BFF' : 'transparent',
+                        color: mode === m ? '#fff' : '#6B7280',
+                        border:'none', cursor:'pointer'
+                      }}>
+                {m}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Category chips */}
+        <div className="flex flex-wrap gap-2 mb-6">
+          {CATEGORIES.map(c => (
+            <button key={c} onClick={() => setCategory(c)}
+                    className="px-3 py-1.5 rounded-full text-xs font-semibold transition-[background,color] duration-150"
+                    style={{
+                      background: category === c ? '#1A6BFF' : 'rgba(255,255,255,0.06)',
+                      color: category === c ? '#fff' : '#9CA3AF',
+                      border: category === c ? '1px solid #1A6BFF' : '1px solid rgba(255,255,255,0.08)',
+                      cursor:'pointer'
+                    }}>
+              {c}
+            </button>
+          ))}
+        </div>
+
+        {/* Table */}
+        <div className="rounded-2xl overflow-hidden" style={{ border:'1px solid rgba(255,255,255,0.08)' }}>
+          {/* Table header */}
+          <div className="grid text-xs font-bold uppercase tracking-widest px-5 py-3"
+               style={{
+                 gridTemplateColumns:'2fr 3fr 1fr',
+                 background:'#161626',
+                 borderBottom:'2px solid #1A6BFF',
+                 color:'#6B7280',
+               }}>
+            <span>Service</span>
+            <span>What's included</span>
+            <span className="text-right" style={{ color: mode === 'residential' ? '#1A6BFF' : '#FFD600' }}>
+              {mode === 'residential' ? 'Residential' : 'Commercial'}
+            </span>
+          </div>
+
+          {filtered.length === 0 && (
+            <div className="py-16 text-center" style={{ color:'#4A5568', background:'#0D0D1A' }}>
+              <div className="text-3xl mb-3">🔍</div>
+              <p className="font-semibold">No services match "<span style={{ color:'#1A6BFF' }}>{debouncedQuery}</span>"</p>
+              <p className="text-sm mt-1">Try a broader search or select "All" categories</p>
+            </div>
+          )}
+
+          {filtered.map((s, i) => (
+            <div key={s.id}
+                 className="price-row grid items-start px-5 py-5 transition-colors duration-150"
+                 style={{
+                   gridTemplateColumns:'2fr 3fr 1fr',
+                   background: i % 2 === 0 ? '#0D0D1A' : '#161626',
+                   borderBottom: '1px solid rgba(255,255,255,0.05)',
+                 }}>
+              <div>
+                <div className="text-sm font-bold mb-1" style={{ color:'#fff' }}>{s.name}</div>
+                <div className="text-xs font-semibold rounded px-2 py-0.5 inline-block" style={{ background:'rgba(255,255,255,0.06)', color:'#6B7280' }}>{s.category}</div>
+              </div>
+              <div className="text-sm leading-relaxed pr-6" style={{ color:'#9CA3AF' }}>{s.description}</div>
+              <div className="text-right">
+                <span className="price-cell text-base font-black transition-colors duration-150"
+                      style={{ color: mode === 'residential' ? '#fff' : '#FFD600' }}>
+                  {mode === 'residential' ? s.residential : s.commercial}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p className="text-center text-xs mt-6" style={{ color:'#4A5568' }}>
+          Prices include labor and standard parts. Tax not included. Commercial pricing assumes standard access.
+          <span style={{ color:'#1A6BFF' }}> Price Match Guarantee applies to all services.</span>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   DIAGNOSE WIZARD
+───────────────────────────────────────────────────────────────── */
+
+function DiagnoseWizard() {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState([null, null, null, null, null]);
+  const [selected, setSelected] = useState(null);
+  const [phase, setPhase] = useState('questions'); // 'questions' | 'results'
+  const [results, setResults] = useState([]);
+
+  const q = QUESTIONS[step];
+  const progress = ((step) / QUESTIONS.length) * 100;
+
+  const choose = (optionIdx) => {
+    setSelected(optionIdx);
+  };
+
+  const goNext = () => {
+    if (selected === null) return;
+    const newAnswers = [...answers];
+    newAnswers[step] = selected;
+    setAnswers(newAnswers);
+
+    if (step < QUESTIONS.length - 1) {
+      setStep(s => s + 1);
+      setSelected(newAnswers[step + 1]);
+    } else {
+      const diags = getDiagnoses(newAnswers);
+      setResults(diags);
+      setPhase('results');
+    }
+  };
+
+  const goBack = () => {
+    if (step > 0) {
+      setStep(s => s - 1);
+      setSelected(answers[step - 1]);
+    }
+  };
+
+  const reset = () => {
+    setStep(0); setAnswers([null,null,null,null,null]); setSelected(null); setPhase('questions'); setResults([]);
+  };
+
+  const likelihoodColor = (l) => {
+    if (l === 'High') return { bg:'rgba(239,68,68,0.15)', text:'#f87171', border:'rgba(239,68,68,0.3)' };
+    if (l === 'Medium') return { bg:'rgba(251,191,36,0.15)', text:'#fbbf24', border:'rgba(251,191,36,0.3)' };
+    return { bg:'rgba(26,107,255,0.15)', text:'#1A6BFF', border:'rgba(26,107,255,0.3)' };
+  };
+
+  return (
+    <section id="diagnose" className="noise-bg relative py-24 px-6" style={{
+      background:`
+        radial-gradient(ellipse 70% 60% at 10% 40%, rgba(255,214,0,0.04) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 85% 80%, rgba(26,107,255,0.1) 0%, transparent 55%),
+        #161626`
+    }}>
+      <div className="relative z-10 max-w-3xl mx-auto">
+        <div className="text-center mb-12">
+          <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-4 text-xs font-bold uppercase tracking-widest"
+               style={{ background:'rgba(255,214,0,0.1)', border:'1px solid rgba(255,214,0,0.25)', color:'#FFD600' }}>
+            AI-Powered Diagnosis
+          </div>
+          <h2 className="font-black mb-4" style={{ fontSize:'clamp(2rem,4vw,3rem)', letterSpacing:'-0.04em', color:'#fff' }}>
+            Diagnose My System
+          </h2>
+          <p className="text-lg leading-body" style={{ color:'#6B7280', maxWidth:'480px', margin:'0 auto' }}>
+            Answer 5 quick questions about your symptoms.
+            We'll identify the most likely repairs — with exact prices — before a tech arrives.
+          </p>
+        </div>
+
+        {phase === 'questions' && (
+          <div className="rounded-3xl p-8 md:p-10" style={{ background:'#0D0D1A', border:'1px solid rgba(255,255,255,0.08)', boxShadow:'0 24px 60px rgba(0,0,0,0.5)' }}>
+            {/* Progress */}
+            <div className="flex items-center gap-4 mb-8">
+              <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background:'rgba(255,255,255,0.08)' }}>
+                <div className="h-full rounded-full transition-[width] duration-500"
+                     style={{ width:`${progress}%`, background:'linear-gradient(to right, #1A6BFF, #0F4FCC)' }} />
+              </div>
+              <span className="text-xs font-bold whitespace-nowrap" style={{ color:'#6B7280' }}>
+                {step + 1} of {QUESTIONS.length}
+              </span>
+            </div>
+
+            {/* Question */}
+            <h3 className="font-black mb-2" style={{ fontSize:'clamp(1.25rem,3vw,1.75rem)', letterSpacing:'-0.03em', color:'#fff' }}>
+              {q.text}
+            </h3>
+            <p className="text-sm mb-8 leading-body" style={{ color:'#6B7280' }}>{q.subtitle}</p>
+
+            {/* Options */}
+            <div className="flex flex-col gap-3 mb-8">
+              {q.options.map((opt, i) => (
+                <button key={i} onClick={() => choose(i)}
+                        className="answer-card text-left px-5 py-4 rounded-2xl font-semibold text-sm transition-[transform,border-color,background] duration-200"
+                        style={{
+                          background: selected === i ? 'rgba(26,107,255,0.15)' : 'rgba(255,255,255,0.04)',
+                          border: selected === i ? '1.5px solid #1A6BFF' : '1.5px solid rgba(255,255,255,0.08)',
+                          color: selected === i ? '#fff' : '#9CA3AF',
+                          cursor:'pointer',
+                        }}>
+                  <span className="font-black mr-3 text-xs rounded px-1.5 py-0.5 inline-block"
+                        style={{ background: selected === i ? '#1A6BFF' : 'rgba(255,255,255,0.08)', color: selected === i ? '#fff' : '#6B7280' }}>
+                    {String.fromCharCode(65 + i)}
+                  </span>
+                  {opt}
+                </button>
+              ))}
+            </div>
+
+            {/* Nav buttons */}
+            <div className="flex justify-between items-center">
+              <button onClick={goBack} disabled={step === 0}
+                      className="px-5 py-2.5 rounded-xl text-sm font-bold transition-[opacity,background] duration-150"
+                      style={{ background:'rgba(255,255,255,0.06)', color: step === 0 ? '#4A5568' : '#fff', border:'none', cursor: step === 0 ? 'not-allowed' : 'pointer', opacity: step === 0 ? 0.4 : 1 }}>
+                ← Back
+              </button>
+              <BtnPrimary onClick={goNext} className={selected === null ? 'opacity-40 cursor-not-allowed' : ''}>
+                {step < QUESTIONS.length - 1 ? 'Next Question →' : 'See My Diagnosis →'}
+              </BtnPrimary>
+            </div>
+          </div>
+        )}
+
+        {phase === 'results' && (
+          <div>
+            <div className="text-center mb-8">
+              <div className="text-4xl mb-3">🔍</div>
+              <h3 className="font-black text-2xl mb-2" style={{ color:'#fff' }}>Your Most Likely Issues</h3>
+              <p className="text-sm" style={{ color:'#6B7280' }}>Based on your symptoms, here are the top diagnoses with exact repair prices:</p>
+            </div>
+
+            <div className="flex flex-col gap-4 mb-8">
+              {results.map((r, i) => {
+                const lc = likelihoodColor(r.likelihood);
+                return (
+                  <div key={i} className="rounded-2xl p-6" style={{ background:'#0D0D1A', border:'1px solid rgba(255,255,255,0.08)', boxShadow:'0 4px 20px rgba(0,0,0,0.4)' }}>
+                    <div className="flex items-start justify-between gap-4 mb-3">
+                      <h4 className="font-black text-lg" style={{ color:'#fff' }}>{r.title}</h4>
+                      <span className="text-xs font-bold px-2.5 py-1 rounded-full flex-shrink-0"
+                            style={{ background:lc.bg, color:lc.text, border:`1px solid ${lc.border}` }}>
+                        {r.likelihood} likelihood
+                      </span>
+                    </div>
+                    <p className="text-sm leading-body mb-4" style={{ color:'#9CA3AF' }}>{r.description}</p>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-xs font-semibold mb-1" style={{ color:'#6B7280' }}>Flat-rate repair price</div>
+                        <div className="text-2xl font-black" style={{ color:'#FFD600' }}>{r.price}</div>
+                      </div>
+                      <BtnPrimary href="#book" className="text-sm px-5 py-2.5">Book This Repair</BtnPrimary>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="text-center">
+              <button onClick={reset}
+                      className="text-sm font-semibold transition-colors duration-150"
+                      style={{ background:'transparent', border:'none', color:'#6B7280', cursor:'pointer' }}
+                      onMouseEnter={e => e.target.style.color='#fff'}
+                      onMouseLeave={e => e.target.style.color='#6B7280'}>
+                ← Start over with different symptoms
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   PRICE MATCH BADGE
+───────────────────────────────────────────────────────────────── */
+
+function PriceMatchBadge() {
+  return (
+    <section className="py-20 px-6" style={{ background:'linear-gradient(135deg, #FFD600 0%, #E6BE00 100%)' }}>
+      <div className="max-w-4xl mx-auto text-center">
+        {/* Shield SVG */}
+        <div className="inline-flex items-center justify-center w-20 h-20 rounded-full mb-6 shadow-yellow-md"
+             style={{ background:'rgba(0,0,0,0.12)' }}>
+          <svg width="40" height="44" viewBox="0 0 40 44" fill="none">
+            <path d="M20 2L4 9v12c0 10 7.2 19.4 16 22 8.8-2.6 16-12 16-22V9L20 2z" fill="#000" fillOpacity="0.15"/>
+            <path d="M20 4L6 10.5v10.8c0 9.2 6.3 17.8 14 20.2 7.7-2.4 14-11 14-20.2V10.5L20 4z" stroke="#000" strokeWidth="1.5" fill="none" strokeOpacity="0.3"/>
+            <path d="M13 22l5 5 9-9" stroke="#000" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" strokeOpacity="0.7"/>
+          </svg>
+        </div>
+
+        <h2 className="font-black mb-4" style={{ fontSize:'clamp(2rem,5vw,3.5rem)', letterSpacing:'-0.04em', color:'#000' }}>
+          Price Match Guarantee
+        </h2>
+        <p className="text-lg font-medium mb-2" style={{ color:'rgba(0,0,0,0.7)', maxWidth:'540px', margin:'0 auto 8px' }}>
+          Found the same service cheaper at a licensed competitor? We'll match it — and give you <strong>$25 off</strong> your next visit.
+        </p>
+        <p className="text-sm mb-10" style={{ color:'rgba(0,0,0,0.5)' }}>
+          Valid on written quotes from licensed HVAC contractors within 50 miles. Excludes promotional pricing.
+        </p>
+
+        <div className="inline-flex flex-wrap justify-center gap-4">
+          <button className="px-7 py-3.5 rounded-xl font-bold text-sm transition-[transform,box-shadow] duration-200"
+                  style={{ background:'#000', color:'#FFD600', border:'none', cursor:'pointer', boxShadow:'0 4px 16px rgba(0,0,0,0.3)' }}
+                  onMouseEnter={e => { e.currentTarget.style.transform='translateY(-2px)'; e.currentTarget.style.boxShadow='0 8px 24px rgba(0,0,0,0.4)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.transform=''; e.currentTarget.style.boxShadow='0 4px 16px rgba(0,0,0,0.3)'; }}>
+            Submit a Competitor Quote →
+          </button>
+          <a href="#pricing"
+             className="px-7 py-3.5 rounded-xl font-bold text-sm transition-[transform] duration-200 inline-flex items-center"
+             style={{ background:'rgba(0,0,0,0.1)', color:'#000', textDecoration:'none', border:'1.5px solid rgba(0,0,0,0.2)' }}
+             onMouseEnter={e => { e.currentTarget.style.transform='translateY(-2px)'; }}
+             onMouseLeave={e => { e.currentTarget.style.transform=''; }}>
+            Browse Our Prices
+          </a>
+        </div>
+
+        {/* Stats row */}
+        <div className="mt-14 grid grid-cols-3 gap-8 max-w-lg mx-auto">
+          {[
+            { num:'3,400+', label:'Jobs completed' },
+            { num:'100%',   label:'Price match rate' },
+            { num:'4.9★',   label:'Average rating' },
+          ].map(s => (
+            <div key={s.label} className="text-center">
+              <div className="font-black text-2xl" style={{ color:'#000' }}>{s.num}</div>
+              <div className="text-xs font-semibold mt-1" style={{ color:'rgba(0,0,0,0.55)' }}>{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   BOOKING CALENDAR
+───────────────────────────────────────────────────────────────── */
+
+function BookingCalendar() {
+  const today = new Date();
+  const [calMonth, setCalMonth] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedSlot, setSelectedSlot] = useState(null);
+  const [confirmed, setConfirmed] = useState(false);
+
+  const year = calMonth.getFullYear();
+  const month = calMonth.getMonth();
+
+  const availability = useMemo(() => generateAvailability(year, month), [year, month]);
+
+  const firstDow = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const monthLabel = calMonth.toLocaleDateString('en-US', { month:'long', year:'numeric' });
+
+  const prevMonth = () => { setCalMonth(new Date(year, month - 1, 1)); setSelectedDate(null); setSelectedSlot(null); setConfirmed(false); };
+  const nextMonth = () => { setCalMonth(new Date(year, month + 1, 1)); setSelectedDate(null); setSelectedSlot(null); setConfirmed(false); };
+
+  const selectDate = (d) => {
+    const key = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const slots = availability[key];
+    if (!slots || slots.length === 0) return;
+    setSelectedDate(d);
+    setSelectedSlot(null);
+    setConfirmed(false);
+  };
+
+  const isToday = (d) => {
+    const date = new Date(year, month, d);
+    return date.toDateString() === today.toDateString();
+  };
+
+  const getSlots = (d) => {
+    if (!d) return [];
+    const key = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    return availability[key] || [];
+  };
+
+  const hasSlots = (d) => getSlots(d).length > 0;
+
+  const isPast = (d) => {
+    const date = new Date(year, month, d);
+    const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    return date < todayMidnight;
+  };
+
+  const cells = [];
+  for (let i = 0; i < firstDow; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+
+  const selectedLabel = selectedDate
+    ? new Date(year, month, selectedDate).toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' })
+    : '';
+
+  return (
+    <section id="book" className="py-24 px-6 noise-bg" style={{
+      background:`
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(26,107,255,0.1) 0%, transparent 60%),
+        #0D0D1A`
+    }}>
+      <div className="relative z-10 max-w-5xl mx-auto">
+        <div className="text-center mb-14">
+          <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-4 text-xs font-bold uppercase tracking-widest"
+               style={{ background:'rgba(26,107,255,0.12)', border:'1px solid rgba(26,107,255,0.3)', color:'#1A6BFF' }}>
+            Real-Time Availability
+          </div>
+          <h2 className="font-black mb-4" style={{ fontSize:'clamp(2rem,4vw,3rem)', letterSpacing:'-0.04em', color:'#fff' }}>
+            Book a Technician
+          </h2>
+          <p className="text-lg leading-body" style={{ color:'#6B7280', maxWidth:'480px', margin:'0 auto' }}>
+            Same-day slots are highlighted in blue. Pick a time and we'll confirm within 15 minutes.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-[1fr_1fr] gap-8 items-start">
+          {/* Calendar */}
+          <div className="rounded-3xl p-6" style={{ background:'#161626', border:'1px solid rgba(255,255,255,0.08)', boxShadow:'0 24px 48px rgba(0,0,0,0.4)' }}>
+            {/* Month nav */}
+            <div className="flex items-center justify-between mb-6">
+              <button onClick={prevMonth}
+                      className="w-9 h-9 rounded-xl flex items-center justify-center transition-[background] duration-150"
+                      style={{ background:'rgba(255,255,255,0.06)', border:'none', color:'#fff', cursor:'pointer' }}
+                      onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.12)'}
+                      onMouseLeave={e => e.currentTarget.style.background='rgba(255,255,255,0.06)'}>
+                <svg width="16" height="16" fill="none" viewBox="0 0 16 16"><path d="M10 12L6 8l4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </button>
+              <span className="font-bold text-base" style={{ color:'#fff' }}>{monthLabel}</span>
+              <button onClick={nextMonth}
+                      className="w-9 h-9 rounded-xl flex items-center justify-center transition-[background] duration-150"
+                      style={{ background:'rgba(255,255,255,0.06)', border:'none', color:'#fff', cursor:'pointer' }}
+                      onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.12)'}
+                      onMouseLeave={e => e.currentTarget.style.background='rgba(255,255,255,0.06)'}>
+                <svg width="16" height="16" fill="none" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </button>
+            </div>
+
+            {/* Day headers */}
+            <div className="grid grid-cols-7 mb-2">
+              {['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => (
+                <div key={d} className="text-center text-xs font-bold py-1" style={{ color:'#4A5568' }}>{d}</div>
+              ))}
+            </div>
+
+            {/* Day cells */}
+            <div className="grid grid-cols-7 gap-1">
+              {cells.map((d, i) => {
+                if (!d) return <div key={`e-${i}`} />;
+                const today_ = isToday(d);
+                const hasS = hasSlots(d);
+                const past = isPast(d);
+                const sel = selectedDate === d;
+                const booked = !hasS && !past;
+
+                let bg = 'transparent';
+                let border = '1.5px solid transparent';
+                let color = '#6B7280';
+                let cursor = 'default';
+                let extraClass = '';
+
+                if (sel) { bg='#1A6BFF'; border='1.5px solid #1A6BFF'; color='#fff'; cursor='pointer'; }
+                else if (today_ && hasS) { bg='rgba(26,107,255,0.18)'; border='1.5px solid #1A6BFF'; color='#1A6BFF'; cursor='pointer'; extraClass='pulse-blue'; }
+                else if (past) { color='rgba(255,255,255,0.15)'; cursor='not-allowed'; }
+                else if (booked) { color='rgba(255,255,255,0.2)'; cursor='not-allowed'; border='1.5px solid transparent'; }
+                else if (hasS) { bg='rgba(255,255,255,0.04)'; border='1.5px solid rgba(255,255,255,0.08)'; color='#e5e7eb'; cursor='pointer'; }
+
+                return (
+                  <button key={d} onClick={() => !past && hasS && selectDate(d)}
+                          className={`cal-day relative h-10 rounded-xl flex flex-col items-center justify-center text-sm font-bold transition-[background,border-color] duration-150 ${extraClass}`}
+                          style={{ background:bg, border, color, cursor }}>
+                    {d}
+                    {hasS && !sel && !past && (
+                      <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full"
+                           style={{ background: today_ ? '#1A6BFF' : '#22c55e' }} />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Legend */}
+            <div className="flex items-center gap-5 mt-5 pt-4" style={{ borderTop:'1px solid rgba(255,255,255,0.07)' }}>
+              <div className="flex items-center gap-1.5 text-xs" style={{ color:'#6B7280' }}>
+                <div className="w-2.5 h-2.5 rounded-full" style={{ background:'#1A6BFF' }}></div>
+                Same-day
+              </div>
+              <div className="flex items-center gap-1.5 text-xs" style={{ color:'#6B7280' }}>
+                <div className="w-2.5 h-2.5 rounded-full" style={{ background:'#22c55e' }}></div>
+                Available
+              </div>
+              <div className="flex items-center gap-1.5 text-xs" style={{ color:'#6B7280' }}>
+                <div className="w-2.5 h-2.5 rounded-full" style={{ background:'rgba(255,255,255,0.15)' }}></div>
+                Fully booked
+              </div>
+            </div>
+          </div>
+
+          {/* Right panel */}
+          <div>
+            {!selectedDate && (
+              <div className="rounded-3xl p-8 text-center" style={{ background:'#161626', border:'1px solid rgba(255,255,255,0.08)' }}>
+                <div className="text-5xl mb-4">📅</div>
+                <h4 className="font-black text-xl mb-2" style={{ color:'#fff' }}>Pick a date</h4>
+                <p className="text-sm leading-body" style={{ color:'#6B7280' }}>Select an available day on the calendar to see open time slots for that date.</p>
+              </div>
+            )}
+
+            {selectedDate && !confirmed && (
+              <div className="rounded-3xl p-6" style={{ background:'#161626', border:'1px solid rgba(255,255,255,0.08)' }}>
+                <h4 className="font-black text-lg mb-1" style={{ color:'#fff' }}>
+                  {selectedLabel}
+                </h4>
+                <p className="text-sm mb-5" style={{ color:'#6B7280' }}>Choose a time slot:</p>
+
+                <div className="grid grid-cols-2 gap-2 mb-6">
+                  {getSlots(selectedDate).map(slot => (
+                    <button key={slot} onClick={() => setSelectedSlot(slot)}
+                            className="py-2.5 rounded-xl text-sm font-bold transition-[background,border-color,color] duration-150"
+                            style={{
+                              background: selectedSlot === slot ? '#1A6BFF' : 'rgba(255,255,255,0.05)',
+                              border: selectedSlot === slot ? '1.5px solid #1A6BFF' : '1.5px solid rgba(255,255,255,0.1)',
+                              color: selectedSlot === slot ? '#fff' : '#9CA3AF',
+                              cursor:'pointer',
+                            }}>
+                      {slot}
+                    </button>
+                  ))}
+                </div>
+
+                {isToday(selectedDate) && (
+                  <div className="flex items-center gap-2 rounded-xl px-4 py-3 mb-5 text-sm font-semibold"
+                       style={{ background:'rgba(26,107,255,0.12)', border:'1px solid rgba(26,107,255,0.25)', color:'#1A6BFF' }}>
+                    ⚡ Same-day slots — tech arrives today!
+                  </div>
+                )}
+
+                <BtnPrimary onClick={() => selectedSlot && setConfirmed(true)}
+                            className={`w-full justify-center ${!selectedSlot ? 'opacity-40 cursor-not-allowed' : ''}`}>
+                  Confirm Booking
+                </BtnPrimary>
+              </div>
+            )}
+
+            {confirmed && (
+              <div className="rounded-3xl p-8 text-center" style={{ background:'#161626', border:'1.5px solid #22c55e', boxShadow:'0 0 30px rgba(34,197,94,0.15)' }}>
+                <div className="text-5xl mb-4">✅</div>
+                <h4 className="font-black text-xl mb-2" style={{ color:'#fff' }}>You're booked!</h4>
+                <p className="text-sm leading-body mb-1" style={{ color:'#9CA3AF' }}>
+                  {selectedLabel} at {selectedSlot}
+                </p>
+                <p className="text-sm leading-body mb-6" style={{ color:'#9CA3AF' }}>
+                  A technician will call 30 minutes before arrival. Your invoice will match the published price — guaranteed.
+                </p>
+                <button onClick={reset}
+                        className="text-sm font-semibold transition-colors duration-150"
+                        style={{ background:'transparent', border:'none', color:'#6B7280', cursor:'pointer' }}
+                        onMouseEnter={e => e.target.style.color='#fff'}
+                        onMouseLeave={e => e.target.style.color='#6B7280'}>
+                  Book another appointment
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+
+  function reset() {
+    setSelectedDate(null); setSelectedSlot(null); setConfirmed(false);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   FINANCING CALCULATOR
+───────────────────────────────────────────────────────────────── */
+
+function FinancingCalculator() {
+  const [amount, setAmount] = useState(5000);
+  const [term, setTerm] = useState(24);
+
+  const { monthly, total, interest } = useMemo(() => {
+    const r = 0.099 / 12;
+    const n = term;
+    const P = amount;
+    if (P === 0) return { monthly:0, total:0, interest:0 };
+    const M = P * (r * Math.pow(1+r, n)) / (Math.pow(1+r, n) - 1);
+    const total = M * n;
+    return { monthly: M, total, interest: total - P };
+  }, [amount, term]);
+
+  const pct = ((amount - 1000) / (15000 - 1000)) * 100;
+
+  const fmt = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  const fmtDec = (n) => '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+  return (
+    <section id="financing" className="py-24 px-6" style={{ background:'#161626' }}>
+      <div className="max-w-5xl mx-auto">
+        <div className="text-center mb-14">
+          <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-4 text-xs font-bold uppercase tracking-widest"
+               style={{ background:'rgba(26,107,255,0.12)', border:'1px solid rgba(26,107,255,0.3)', color:'#1A6BFF' }}>
+            Financing Options
+          </div>
+          <h2 className="font-black mb-4" style={{ fontSize:'clamp(2rem,4vw,3rem)', letterSpacing:'-0.04em', color:'#fff' }}>
+            See Monthly Payments Instantly
+          </h2>
+          <p className="text-lg leading-body" style={{ color:'#6B7280', maxWidth:'480px', margin:'0 auto' }}>
+            For larger installs and repairs. Slide to your project size, pick a term.
+            No hidden fees, no surprises — same transparency as our flat-rate pricing.
+          </p>
+        </div>
+
+        <div className="rounded-3xl p-8 md:p-12 grid md:grid-cols-2 gap-12 items-center"
+             style={{ background:'#0D0D1A', border:'1px solid rgba(255,255,255,0.08)', boxShadow:'0 24px 60px rgba(0,0,0,0.5)' }}>
+
+          {/* Left — controls */}
+          <div>
+            <div className="mb-8">
+              <div className="flex justify-between items-baseline mb-4">
+                <label className="text-sm font-semibold" style={{ color:'#9CA3AF' }}>Loan Amount</label>
+                <span className="font-black text-3xl" style={{ color:'#fff', letterSpacing:'-0.03em' }}>{fmt(amount)}</span>
+              </div>
+              <input
+                type="range" min={1000} max={15000} step={100}
+                value={amount}
+                style={{ '--pct': `${pct}%` }}
+                onChange={e => setAmount(Number(e.target.value))}
+                className="w-full"
+              />
+              <div className="flex justify-between mt-2 text-xs font-semibold" style={{ color:'#4A5568' }}>
+                <span>$1,000</span>
+                <span>$15,000</span>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-sm font-semibold mb-3 block" style={{ color:'#9CA3AF' }}>Loan Term</label>
+              <div className="flex gap-2">
+                {[12, 24, 36].map(t => (
+                  <button key={t} onClick={() => setTerm(t)}
+                          className="flex-1 py-3 rounded-xl text-sm font-bold transition-[background,border-color,color] duration-150"
+                          style={{
+                            background: term === t ? '#1A6BFF' : 'rgba(255,255,255,0.05)',
+                            border: term === t ? '1.5px solid #1A6BFF' : '1.5px solid rgba(255,255,255,0.1)',
+                            color: term === t ? '#fff' : '#6B7280',
+                            cursor:'pointer',
+                          }}>
+                    {t} mo.
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-8 rounded-2xl p-4 text-sm" style={{ background:'rgba(26,107,255,0.08)', border:'1px solid rgba(26,107,255,0.2)', color:'#6B7280' }}>
+              <strong style={{ color:'#9CA3AF' }}>9.9% APR.</strong> Subject to credit approval. Actual rates may vary.
+              ClearAir Pros partners with third-party lenders. <span style={{ color:'#1A6BFF' }}>Apply in under 2 minutes.</span>
+            </div>
+          </div>
+
+          {/* Right — results */}
+          <div className="text-center md:text-left">
+            <div className="mb-2 text-sm font-semibold" style={{ color:'#6B7280' }}>Estimated monthly payment</div>
+            <div className="font-black mb-1" style={{ fontSize:'clamp(3rem,6vw,4.5rem)', letterSpacing:'-0.05em', color:'#1A6BFF', lineHeight:1 }}>
+              {fmtDec(monthly)}
+            </div>
+            <div className="text-sm mb-8" style={{ color:'#4A5568' }}>per month for {term} months</div>
+
+            <div className="space-y-3 mb-8">
+              {[
+                { label:'Loan amount',   val: fmt(amount),   accent:false },
+                { label:'Total interest',val: fmt(interest),  accent:false },
+                { label:'Total cost',    val: fmt(total),    accent:true  },
+              ].map(row => (
+                <div key={row.label} className="flex justify-between items-center py-2"
+                     style={{ borderBottom:'1px solid rgba(255,255,255,0.06)' }}>
+                  <span className="text-sm font-medium" style={{ color:'#6B7280' }}>{row.label}</span>
+                  <span className="font-bold" style={{ color: row.accent ? '#FFD600' : '#fff' }}>{row.val}</span>
+                </div>
+              ))}
+            </div>
+
+            <BtnPrimary href="#book" className="w-full justify-center text-base py-4">
+              Apply for Financing →
+            </BtnPrimary>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   FOOTER
+───────────────────────────────────────────────────────────────── */
+
+function Footer() {
+  const year = new Date().getFullYear();
+  return (
+    <footer className="px-6 py-16" style={{ background:'#0A0A14', borderTop:'1px solid rgba(255,255,255,0.06)' }}>
+      <div className="max-w-7xl mx-auto">
+        <div className="grid md:grid-cols-4 gap-10 mb-12">
+          {/* Brand col */}
+          <div>
+            <Logo size="md" />
+            <p className="mt-4 text-sm leading-body" style={{ color:'#4A5568' }}>
+              Flat-rate HVAC for Greater Austin. No hidden fees. No surprise invoices.
+              Just honest pricing and same-day service.
+            </p>
+            <div className="flex gap-3 mt-5">
+              {[
+                { label:'Twitter', path:'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L1.254 2.25H8.08l4.258 5.622 5.906-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z' },
+                { label:'Facebook', path:'M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z' },
+                { label:'LinkedIn', path:'M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z M4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z' },
+              ].map(s => (
+                <a key={s.label} href="#" aria-label={s.label}
+                   className="w-9 h-9 rounded-xl flex items-center justify-center transition-[background,color] duration-150"
+                   style={{ background:'rgba(255,255,255,0.06)', color:'#6B7280', textDecoration:'none' }}
+                   onMouseEnter={e => { e.currentTarget.style.background='rgba(26,107,255,0.2)'; e.currentTarget.style.color='#1A6BFF'; }}
+                   onMouseLeave={e => { e.currentTarget.style.background='rgba(255,255,255,0.06)'; e.currentTarget.style.color='#6B7280'; }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={s.path}/>
+                  </svg>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Services */}
+          <div>
+            <h4 className="text-sm font-bold uppercase tracking-widest mb-4" style={{ color:'#fff' }}>Services</h4>
+            <ul className="space-y-2.5">
+              {['AC Tune-Up','Heating Tune-Up','Refrigerant Service','Thermostat Install','Emergency Repair','Mini-Split Install','Indoor Air Quality'].map(s => (
+                <li key={s}><a href="#pricing" className="text-sm transition-colors duration-150"
+                   style={{ color:'#4A5568', textDecoration:'none' }}
+                   onMouseEnter={e => e.target.style.color='#9CA3AF'}
+                   onMouseLeave={e => e.target.style.color='#4A5568'}>{s}</a></li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Company */}
+          <div>
+            <h4 className="text-sm font-bold uppercase tracking-widest mb-4" style={{ color:'#fff' }}>Company</h4>
+            <ul className="space-y-2.5">
+              {['About Us','Careers','Price Match Policy','Reviews','Licensing & Insurance','Blog','Contact'].map(s => (
+                <li key={s}><a href="#" className="text-sm transition-colors duration-150"
+                   style={{ color:'#4A5568', textDecoration:'none' }}
+                   onMouseEnter={e => e.target.style.color='#9CA3AF'}
+                   onMouseLeave={e => e.target.style.color='#4A5568'}>{s}</a></li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Contact */}
+          <div>
+            <h4 className="text-sm font-bold uppercase tracking-widest mb-4" style={{ color:'#fff' }}>Contact</h4>
+            <ul className="space-y-4">
+              {[
+                { icon:'📞', label:'(512) 555-0178', sub:'Call or text, 7 days/week' },
+                { icon:'✉️', label:'hello@clearairpros.com', sub:'Response within 1 hour' },
+                { icon:'📍', label:'Greater Austin, TX', sub:'Cedar Park · Round Rock · Kyle' },
+                { icon:'🕐', label:'Mon–Fri 7am–7pm', sub:'Sat 8am–5pm · Sun Emergency Only' },
+              ].map(c => (
+                <li key={c.label} className="flex gap-3">
+                  <span className="text-base flex-shrink-0 mt-0.5">{c.icon}</span>
+                  <div>
+                    <div className="text-sm font-semibold" style={{ color:'#9CA3AF' }}>{c.label}</div>
+                    <div className="text-xs" style={{ color:'#4A5568' }}>{c.sub}</div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-8"
+             style={{ borderTop:'1px solid rgba(255,255,255,0.06)' }}>
+          <p className="text-xs" style={{ color:'#4A5568' }}>
+            © {year} ClearAir Pros LLC. All rights reserved. TACLB123456E
+          </p>
+          <div className="flex items-center gap-3">
+            <span className="text-xs px-2.5 py-1 rounded-full font-semibold"
+                  style={{ background:'rgba(34,197,94,0.1)', color:'#22c55e', border:'1px solid rgba(34,197,94,0.2)' }}>
+              ✓ Licensed Texas HVAC Contractor
+            </span>
+            <span className="text-xs px-2.5 py-1 rounded-full font-semibold"
+                  style={{ background:'rgba(26,107,255,0.1)', color:'#1A6BFF', border:'1px solid rgba(26,107,255,0.2)' }}>
+              ✓ EPA 608 Certified
+            </span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   APP ROOT
+───────────────────────────────────────────────────────────────── */
+
+function App() {
+  return (
+    <div style={{ fontFamily:"'DM Sans',system-ui,sans-serif", background:'#0D0D1A', color:'#fff' }}>
+      <Nav />
+      <main>
+        <HeroSection />
+        <JobsTicker />
+        <PricingTable />
+        <DiagnoseWizard />
+        <PriceMatchBadge />
+        <BookingCalendar />
+        <FinancingCalculator />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
